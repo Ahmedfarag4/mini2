@@ -1,0 +1,55 @@
+table Customer
+	lineageTag: 0288ac46-6bd4-512a-8d4c-26bc135c03d9
+
+	column 'Customer Key'
+		dataType: string
+		lineageTag: 52f5d792-4403-5736-a4a5-f9e4430aa93f
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: dc8430b1-3444-5607-acf9-f8b682b17f5c
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+	column 'Customer Name'
+		dataType: string
+		lineageTag: e8af1a2b-14ae-589c-ab0e-9e53a6f2b557
+		summarizeBy: none
+		sourceColumn: Customer Name
+
+	column 'Customer Display'
+		dataType: string
+		lineageTag: ad411cc4-a369-553b-ba5f-80d656ef9ad6
+		summarizeBy: none
+		sourceColumn: Customer Display
+
+	column Segment
+		dataType: string
+		lineageTag: dd3c7e7f-5143-5b3b-add9-24a2f809d21d
+		summarizeBy: none
+		sourceColumn: Segment
+
+	column Region
+		dataType: string
+		lineageTag: bc715976-7a59-562f-a3cd-cb44b1be89d3
+		isHidden
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Columns = Table.SelectColumns(#"Orders Stage", {"Customer Key", "Customer ID", "Customer Name", "Segment", "Region"}),
+				    Unique = Table.Distinct(Columns),
+				    Valid = if Table.RowCount(Unique) <> Table.RowCount(Table.Distinct(Table.SelectColumns(Unique, {"Customer Key"})))
+				        then error "Customer attributes conflict for an ID within a region." else Unique,
+				    Label = Table.AddColumn(Valid, "Customer Display", each [Customer Name] & " · " & [Customer ID], type text)
+				in
+				    Label
+
+	annotation PBI_ResultType = Table

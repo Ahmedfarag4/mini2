@@ -1,0 +1,42 @@
+// Run against the unfiltered model after its first refresh.
+EVALUATE
+ROW (
+    "Order lines", COUNTROWS ( Sales ),
+    "Total sales", [Total Sales],
+    "Total profit", [Total Profit],
+    "Profit margin", [Profit Margin],
+    "Orders", [Orders],
+    "Customers", [Customers],
+    "Units sold", [Units Sold],
+    "Repeat customers", [Repeat Customers],
+    "Returned orders", [Returned Orders],
+    "Order return rate", [Order Return Rate],
+    "Average ship days", [Average Ship Days],
+    "Shipped within 3 days", [Share Shipped Within 3 Days],
+    "Lowest profit subcategory", [Lowest Profit Subcategory],
+    "Highest return region", [Highest Return Region]
+)
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Year],
+    "Sales", [Total Sales],
+    "Prior-year sales", [Sales Prior Year],
+    "Sales YoY", [Sales YoY %],
+    "Sales YTD", [Sales YTD],
+    "Profit", [Total Profit],
+    "Prior-year profit", [Profit Prior Year],
+    "Profit YoY", [Profit YoY %]
+)
+ORDER BY 'Date'[Year]
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    Region[Region],
+    Region[Regional Manager],
+    "Sales", [Total Sales],
+    "Orders", [Orders],
+    "Returns", [Returned Orders],
+    "Return rate", [Order Return Rate]
+)
+ORDER BY Region[Region]

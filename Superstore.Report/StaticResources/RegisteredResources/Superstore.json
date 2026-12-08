@@ -1,0 +1,35 @@
+{
+  "name": "Superstore",
+  "dataColors": [
+    "#087F74",
+    "#728A9B",
+    "#BD592E",
+    "#446F9C",
+    "#765D85",
+    "#517E62",
+    "#BD913E"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#183443",
+  "tableAccent": "#087F74",
+  "good": "#087F74",
+  "neutral": "#BD913E",
+  "bad": "#B64F40",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#183443"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#4B6473"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 27,
+      "color": "#087F74"
+    }
+  }
+}

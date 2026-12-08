@@ -1,0 +1,32 @@
+table 'Region Access'
+	lineageTag: 805b8521-27a5-5cf5-a26f-c083cd45e0ce
+	isHidden
+
+	column UPN
+		dataType: string
+		lineageTag: 485acf53-693d-5039-aab6-9a9fda498925
+		summarizeBy: none
+		sourceColumn: UPN
+
+	column Region
+		dataType: string
+		lineageTag: 6affb002-9f62-52a8-8c0e-e4e52cfbaf57
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition 'Region Access' = m
+		mode: import
+		source =
+				let
+				    Content = if Text.Trim(AccessCsvPath) = "" then #"Access Snapshot" else File.Contents(AccessCsvPath),
+				    Source = #"Read Csv"(Content),
+				    Clean = Table.TransformColumns(Table.SelectColumns(Source, {"UPN", "Region"}), {
+				        {"UPN", each Text.Lower(#"Clean Text"(Text.From(_))), type nullable text},
+				        {"Region", each #"Clean Text"(Text.From(_)), type nullable text}
+				    }),
+				    Valid = Table.SelectRows(Clean, each [UPN] <> null and Text.Contains([UPN], "@") and [Region] <> null and [Region] <> ""),
+				    Unique = Table.Distinct(Valid)
+				in
+				    Unique
+
+	annotation PBI_ResultType = Table

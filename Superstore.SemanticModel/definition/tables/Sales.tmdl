@@ -1,0 +1,307 @@
+table Sales
+	lineageTag: 27f37f69-198b-5d5b-b0e3-f01e5ccbbc46
+
+	column 'Row ID'
+		dataType: int64
+		lineageTag: 3f828da1-a421-5463-83d1-24a46a345d1b
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: Row ID
+
+	column 'Order ID'
+		dataType: string
+		lineageTag: e419e552-c540-59e1-8e0a-fcf4e991d3e3
+		summarizeBy: none
+		sourceColumn: Order ID
+
+	column 'Order Date'
+		dataType: dateTime
+		lineageTag: e521eab2-bed3-5427-a110-e197a7f2cc03
+		formatString: mmm d, yyyy
+		isHidden
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Ship Date'
+		dataType: dateTime
+		lineageTag: 6f8590bd-1bb9-5169-80d7-a3fe368cfa0f
+		formatString: mmm d, yyyy
+		summarizeBy: none
+		sourceColumn: Ship Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: 8658c449-3ad2-54b5-b15b-7f6494d9f76b
+		isHidden
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+	column 'Customer Key'
+		dataType: string
+		lineageTag: 39a88b62-784f-52bc-af91-c9dc64283d69
+		isHidden
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+	column 'Product Key'
+		dataType: string
+		lineageTag: 7989b7dc-35a4-598b-97f3-a98270548039
+		isHidden
+		summarizeBy: none
+		sourceColumn: Product Key
+
+	column Region
+		dataType: string
+		lineageTag: 6e1b9d90-8af2-53cb-b2e0-01a0987a60b4
+		isHidden
+		summarizeBy: none
+		sourceColumn: Region
+
+	column 'Ship Mode'
+		dataType: string
+		lineageTag: fef928fe-0837-5b29-99ef-895588bba326
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ship Mode
+
+	column 'Country/Region'
+		dataType: string
+		lineageTag: 98eadfac-222d-53b3-a465-78ed2a5b7b4a
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country/Region
+
+	column State
+		dataType: string
+		lineageTag: 356defe6-b5bc-5ecd-9390-562099dfaab2
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: State
+
+	column City
+		dataType: string
+		lineageTag: 563d3d64-831a-515e-a798-375b31cb636b
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: City
+
+	column 'Postal Code'
+		dataType: string
+		lineageTag: 3b77af4c-8ff7-50b2-a609-8282da6e12a5
+		dataCategory: PostalCode
+		summarizeBy: none
+		sourceColumn: Postal Code
+
+	column Sales
+		dataType: decimal
+		lineageTag: 79bf66f7-fed0-50d8-b97b-531ed92f9a21
+		formatString: $#,0.00;($#,0.00);$0.00
+		isHidden
+		summarizeBy: none
+		sourceColumn: Sales
+
+	column Profit
+		dataType: decimal
+		lineageTag: 897d987e-fc35-5ced-ada3-28568bf8504a
+		formatString: $#,0.00;($#,0.00);$0.00
+		isHidden
+		summarizeBy: none
+		sourceColumn: Profit
+
+	column Quantity
+		dataType: int64
+		lineageTag: a9327ab9-72ba-57c9-8ac6-66382b40b48d
+		isHidden
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column Discount
+		dataType: double
+		lineageTag: d2ed57f4-c43d-5536-92b1-d3c1f98b39c3
+		formatString: 0.0%
+		isHidden
+		summarizeBy: none
+		sourceColumn: Discount
+
+	column 'Ship Days'
+		dataType: int64
+		lineageTag: 79e85e63-8a93-5829-b6ff-6ef4acd86988
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ship Days
+
+	column 'Is Returned'
+		dataType: boolean
+		lineageTag: 28f6ae55-5bb9-5773-b45a-4e741c922d60
+		isHidden
+		summarizeBy: none
+		sourceColumn: Is Returned
+
+	/// Booked sales before any return adjustment.
+	measure 'Total Sales' = SUM(Sales[Sales])
+		formatString: $#,0;($#,0);$0
+		displayFolder: Financial
+		lineageTag: 1e0f5023-fbb7-5d01-86de-6164ef87a988
+
+	/// Reported line profit, including losses.
+	measure 'Total Profit' = SUM(Sales[Profit])
+		formatString: $#,0;($#,0);$0
+		displayFolder: Financial
+		lineageTag: 885592f3-7f58-584c-8c2e-b0c3664e324f
+
+	/// Profit as a share of sales.
+	measure 'Profit Margin' = DIVIDE([Total Profit], [Total Sales])
+		formatString: 0.0%;(0.0%);0.0%
+		displayFolder: Financial
+		lineageTag: ee7112f5-f0cd-56e1-8449-cc30736cfae7
+
+	/// Total units across visible order lines.
+	measure 'Units Sold' = SUM(Sales[Quantity])
+		formatString: #,0;(#,0);0
+		displayFolder: Financial
+		lineageTag: c7628446-de64-521c-9e6c-0c9ad0adcbf3
+
+	/// Simple average of line discounts.
+	measure 'Average Discount' = AVERAGE(Sales[Discount])
+		formatString: 0.0%;(0.0%);0.0%
+		displayFolder: Financial
+		lineageTag: 7739b15b-1ee5-5e46-abe5-f07709d62249
+
+	/// Profit contributed by loss-making lines only.
+	measure 'Loss-Making Line Profit' = CALCULATE([Total Profit], KEEPFILTERS(Sales[Profit] < 0))
+		formatString: $#,0;($#,0);$0
+		displayFolder: Financial
+		lineageTag: 9ca0d7cb-d3dd-5bd6-8a71-ff8feff35279
+
+	/// Distinct orders with lines in the current filter context.
+	measure Orders = DISTINCTCOUNT(Sales[Order ID])
+		formatString: #,0;(#,0);0
+		displayFolder: Customers & orders
+		lineageTag: 3fd64609-2eab-5fb9-8f29-bd9c7fcb26bf
+
+	/// Distinct customer IDs across visible order lines.
+	measure Customers = DISTINCTCOUNT(Sales[Customer ID])
+		formatString: #,0;(#,0);0
+		displayFolder: Customers & orders
+		lineageTag: d01bfe12-6850-5080-8f0c-e8f712c03676
+
+	/// Visible sales divided by distinct visible orders.
+	measure 'Average Order Value' = DIVIDE([Total Sales], [Orders])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Customers & orders
+		lineageTag: 578f290c-74a0-5a9e-8ea7-0855cf8a1cd2
+
+	/// Visible sales divided by active customers.
+	measure 'Sales per Customer' = DIVIDE([Total Sales], [Customers])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Customers & orders
+		lineageTag: 6c3096be-7548-53e3-acda-d1c8954df1c0
+
+	/// Customers with more than one order in the selected context.
+	measure 'Repeat Customers' = COUNTROWS(FILTER(VALUES(Sales[Customer ID]), CALCULATE([Orders]) > 1))
+		formatString: #,0;(#,0);0
+		displayFolder: Customers & orders
+		lineageTag: 43621c5f-6813-5985-8512-a71cf7b3f9be
+
+	/// Share of active customers who ordered more than once in the current selection.
+	measure 'Repeat Customer Rate' = DIVIDE(COALESCE([Repeat Customers], 0), [Customers])
+		formatString: 0.0%;(0.0%);0.0%
+		displayFolder: Customers & orders
+		lineageTag: 19c2ca11-c272-5c78-8bae-bbe77a484bd3
+
+	/// Distinct visible orders flagged in Returns.
+	measure 'Returned Orders' = IF(NOT ISBLANK([Orders]), COALESCE(CALCULATE([Orders], KEEPFILTERS(Sales[Is Returned] = TRUE())), 0))
+		formatString: #,0;(#,0);0
+		displayFolder: Operations
+		lineageTag: 673a19c2-4c4c-5409-b213-973ab03f3853
+
+	/// Share of visible orders flagged as returned, regardless of which items were returned.
+	measure 'Order Return Rate' = DIVIDE([Returned Orders], [Orders])
+		formatString: 0.0%;(0.0%);0.0%
+		displayFolder: Operations
+		lineageTag: 2b457a70-5ea1-5c13-b412-a03a5d9f2189
+
+	/// Average elapsed calendar days per visible order, using the latest visible shipment per order.
+	measure 'Average Ship Days' = AVERAGEX(VALUES(Sales[Order ID]), CALCULATE(MAX(Sales[Ship Days])))
+		formatString: #,0.0
+		displayFolder: Operations
+		lineageTag: 4748b020-ba50-5dd9-936c-45d3fa6e2235
+
+	/// Distinct visible orders whose latest visible shipment is within three calendar days.
+	measure 'Orders Shipping Within 3 Days' = COUNTROWS(FILTER(VALUES(Sales[Order ID]), CALCULATE(MAX(Sales[Ship Days])) <= 3))
+		formatString: #,0;(#,0);0
+		displayFolder: Operations
+		lineageTag: 382fa80f-4833-5834-a54a-c437f5df1e72
+
+	/// Diagnostic benchmark, independent of service promises.
+	measure 'Share Shipped Within 3 Days' = DIVIDE(COALESCE([Orders Shipping Within 3 Days], 0), [Orders])
+		formatString: 0.0%;(0.0%);0.0%
+		displayFolder: Operations
+		lineageTag: 48972512-c06b-5f8c-ae06-5b7f4c1bf966
+
+	/// Sales for the same selection in the previous calendar year.
+	measure 'Sales Prior Year' = VAR VisibleDates = VALUES('Date'[Date]) VAR FirstDate = MIN('Date'[Date]) VAR LastDate = MAX('Date'[Date]) RETURN IF(COUNTROWS(VisibleDates) = DATEDIFF(FirstDate, LastDate, DAY) + 1, CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date])), CALCULATE([Total Sales], REMOVEFILTERS('Date'), TREATAS(SELECTCOLUMNS(VisibleDates, "Shifted Date", EDATE('Date'[Date], -12)), 'Date'[Date])))
+		formatString: $#,0;($#,0);$0
+		displayFolder: Time Intelligence
+		lineageTag: af953044-5431-58ca-ae69-05c2ada29a07
+
+	/// Sales growth against comparable prior-year dates.
+	measure 'Sales YoY %' = IF(NOT ISBLANK([Total Sales]), DIVIDE([Total Sales] - [Sales Prior Year], [Sales Prior Year]))
+		formatString: 0.0%;(0.0%);0.0%
+		displayFolder: Time Intelligence
+		lineageTag: 52df2b14-f99b-500c-84d7-dd30bfe23dcd
+
+	/// Cumulative sales through the latest date in the calendar-year context.
+	measure 'Sales YTD' = TOTALYTD([Total Sales], 'Date'[Date])
+		formatString: $#,0;($#,0);$0
+		displayFolder: Time Intelligence
+		lineageTag: 0a51494a-3245-534c-8dad-3ad2d324020d
+
+	/// Profit for the same selection in the previous calendar year.
+	measure 'Profit Prior Year' = VAR VisibleDates = VALUES('Date'[Date]) VAR FirstDate = MIN('Date'[Date]) VAR LastDate = MAX('Date'[Date]) RETURN IF(COUNTROWS(VisibleDates) = DATEDIFF(FirstDate, LastDate, DAY) + 1, CALCULATE([Total Profit], SAMEPERIODLASTYEAR('Date'[Date])), CALCULATE([Total Profit], REMOVEFILTERS('Date'), TREATAS(SELECTCOLUMNS(VisibleDates, "Shifted Date", EDATE('Date'[Date], -12)), 'Date'[Date])))
+		formatString: $#,0;($#,0);$0
+		displayFolder: Time Intelligence
+		lineageTag: 927ffa49-85d5-5f75-9049-a03adbf9e670
+
+	/// Profit change divided by the magnitude of prior-year profit.
+	measure 'Profit YoY %' = IF(NOT ISBLANK([Total Profit]), DIVIDE([Total Profit] - [Profit Prior Year], ABS([Profit Prior Year])))
+		formatString: 0.0%;(0.0%);0.0%
+		displayFolder: Time Intelligence
+		lineageTag: bcbaa0e3-b3a6-53b1-8d5d-30ac8e44b256
+
+	/// Cumulative profit through the latest date in the calendar-year context.
+	measure 'Profit YTD' = TOTALYTD([Total Profit], 'Date'[Date])
+		formatString: $#,0;($#,0);$0
+		displayFolder: Time Intelligence
+		lineageTag: 87cc4077-e2d0-5988-82b9-15e8c1f1e495
+
+	/// Lowest-profit subcategory in the current selection.
+	measure 'Lowest Profit Subcategory' = VAR Candidates = FILTER(ADDCOLUMNS(VALUES(Product[Sub-Category]), "@Profit", [Total Profit]), NOT ISBLANK([@Profit])) RETURN CONCATENATEX(TOPN(1, Candidates, [@Profit], ASC, Product[Sub-Category], ASC), Product[Sub-Category], "")
+		displayFolder: Insights
+		lineageTag: 826a3b6f-445d-5e50-aa56-0185c02392d2
+
+	/// Region with the highest order return rate in the current selection.
+	measure 'Highest Return Region' = VAR Candidates = FILTER(ADDCOLUMNS(VALUES(Region[Region]), "@Rate", [Order Return Rate], "@Orders", [Orders]), [@Orders] > 0) RETURN CONCATENATEX(TOPN(1, Candidates, [@Rate], DESC, Region[Region], ASC), Region[Region], "")
+		displayFolder: Insights
+		lineageTag: 97476d84-d69b-54f9-802b-5a3d29d0c082
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Orders = #"Orders Stage",
+				    Returns = #"Returns Stage",
+				    Join = Table.NestedJoin(Orders, {"Order ID"}, Returns, {"Order ID"}, "Return Match", JoinKind.LeftOuter),
+				    Flag = Table.AddColumn(Join, "Is Returned", each not Table.IsEmpty([Return Match]), type logical),
+				    Fact = Table.SelectColumns(Flag, {"Row ID", "Order ID", "Order Date", "Ship Date", "Customer ID",
+				        "Customer Key", "Product Key", "Region", "Ship Mode", "Country/Region", "State", "City",
+				        "Postal Code", "Sales", "Profit", "Quantity", "Discount", "Ship Days", "Is Returned"})
+				in
+				    Fact
+
+	annotation PBI_ResultType = Table

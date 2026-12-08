@@ -1,0 +1,16 @@
+table Shipping
+	lineageTag: aabd97ef-4cc8-5b23-a39f-c0a3f8260b8d
+
+	column 'Ship Mode'
+		dataType: string
+		lineageTag: 6e173ed0-1879-59e2-bb11-88bf4519adf9
+		isKey
+		summarizeBy: none
+		sourceColumn: Ship Mode
+
+	partition Shipping = m
+		mode: import
+		source =
+				Table.Distinct(Table.SelectColumns(#"Orders Stage", {"Ship Mode"}))
+
+	annotation PBI_ResultType = Table

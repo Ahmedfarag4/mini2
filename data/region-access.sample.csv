@@ -1,0 +1,7 @@
+UPN,Region
+central@example.com,Central
+east@example.com,East
+south@example.com,South
+west@example.com,West
+multi-region@example.com,East
+multi-region@example.com,West

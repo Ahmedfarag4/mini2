@@ -1,0 +1,8 @@
+role 'Regional Viewer'
+	modelPermission: read
+
+	tablePermission 'Region Access' = 'Region Access'[UPN] = LOWER(TRIM(USERPRINCIPALNAME()))
+
+	tablePermission Region = CONTAINS('Region Access', 'Region Access'[UPN], LOWER(TRIM(USERPRINCIPALNAME())), 'Region Access'[Region], Region[Region])
+
+	tablePermission Customer = CONTAINS('Region Access', 'Region Access'[UPN], LOWER(TRIM(USERPRINCIPALNAME())), 'Region Access'[Region], Customer[Region])

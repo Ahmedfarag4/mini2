@@ -1,0 +1,41 @@
+table Product
+	lineageTag: 1b916826-75e6-55a9-92b3-656b2782dced
+
+	column 'Product Key'
+		dataType: string
+		lineageTag: a9f22287-4bf3-5158-94cd-d3642c6bc0e8
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: Product Key
+
+	column 'Product ID'
+		dataType: string
+		lineageTag: 91754a8d-4d9a-5072-824b-22ad3d6557a3
+		summarizeBy: none
+		sourceColumn: Product ID
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: 54bdb8e5-685f-5ba2-b810-086c78912164
+		summarizeBy: none
+		sourceColumn: Product Name
+
+	column Category
+		dataType: string
+		lineageTag: b7a939d8-494c-5828-8968-4d8ab931b860
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'Sub-Category'
+		dataType: string
+		lineageTag: be80fee8-46a4-545e-9fb6-12338d7ad60b
+		summarizeBy: none
+		sourceColumn: Sub-Category
+
+	partition Product = m
+		mode: import
+		source =
+				Table.Distinct(Table.SelectColumns(#"Orders Stage", {"Product Key", "Product ID", "Product Name", "Category", "Sub-Category"}))
+
+	annotation PBI_ResultType = Table
