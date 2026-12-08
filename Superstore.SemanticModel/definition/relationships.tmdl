@@ -1,0 +1,19 @@
+relationship b5bdd92b-e2a4-5177-b28f-7b8436d42bf2
+	fromColumn: Sales.'Order Date'
+	toColumn: Date.Date
+
+relationship 0c98637a-902b-5234-ab3c-fc3f86826800
+	fromColumn: Sales.'Product Key'
+	toColumn: Product.'Product Key'
+
+relationship 2cb462d4-b509-5707-ba3b-438374bd5861
+	fromColumn: Sales.'Customer Key'
+	toColumn: Customer.'Customer Key'
+
+relationship dda03fe3-df03-50f4-b93b-13a4a18c6209
+	fromColumn: Sales.Region
+	toColumn: Region.Region
+
+relationship d719789e-2e36-5814-ab5b-2db515738882
+	fromColumn: Sales.'Ship Mode'
+	toColumn: Shipping.'Ship Mode'

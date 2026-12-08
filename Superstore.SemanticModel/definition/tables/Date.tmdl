@@ -1,0 +1,68 @@
+table Date
+	lineageTag: ea1014da-d847-5b93-a3e7-e60c2cbd9b71
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		lineageTag: d8648868-c775-501c-8453-d2a2b57489f1
+		isKey
+		formatString: mmm d, yyyy
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		lineageTag: d8b5d40a-432a-59a4-abe9-ebd68b8f89b1
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Quarter
+		dataType: string
+		lineageTag: 952fa43a-1f43-5cc7-bbcd-210a4d715806
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column Month
+		dataType: string
+		lineageTag: ca5477cd-e8b0-57aa-9bb7-1fa6e3f17f63
+		sortByColumn: 'Month Number'
+		summarizeBy: none
+		sourceColumn: Month
+
+	column 'Month Number'
+		dataType: int64
+		lineageTag: b449f34d-609d-5fc4-8612-72adb924de05
+		isHidden
+		summarizeBy: none
+		sourceColumn: Month Number
+
+	column 'Month Start'
+		dataType: dateTime
+		lineageTag: bfaec984-92f6-5b34-9142-f0a42fdd338a
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Dates = #"Orders Stage"[Order Date],
+				    StartDate = Date.StartOfYear(List.Min(Dates)),
+				    EndDate = Date.EndOfYear(List.Max(Dates)),
+				    Days = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
+				    DatesTable = #table(type table [Date = date], List.Transform(Days, each {_})),
+				    Year = Table.AddColumn(DatesTable, "Year", each Date.Year([Date]), Int64.Type),
+				    Quarter = Table.AddColumn(Year, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    MonthNumber = Table.AddColumn(Quarter, "Month Number", each Date.Month([Date]), Int64.Type),
+				    Month = Table.AddColumn(MonthNumber, "Month", each Date.ToText([Date], "MMM", "en-US"), type text),
+				    MonthStart = Table.AddColumn(Month, "Month Start", each Date.StartOfMonth([Date]), type date)
+				in
+				    MonthStart
+
+	annotation PBI_ResultType = Table

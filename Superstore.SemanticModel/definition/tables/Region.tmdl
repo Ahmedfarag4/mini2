@@ -1,0 +1,28 @@
+table Region
+	lineageTag: 25b7d386-7e6f-55ea-a4ad-36631f201d0b
+
+	column Region
+		dataType: string
+		lineageTag: 6428723e-2bd7-5953-8419-9cff371ebdd2
+		isKey
+		summarizeBy: none
+		sourceColumn: Region
+
+	column 'Regional Manager'
+		dataType: string
+		lineageTag: ea0d5893-909d-59fd-8b87-28114f640064
+		summarizeBy: none
+		sourceColumn: Regional Manager
+
+	partition Region = m
+		mode: import
+		source =
+				let
+				    Regions = Table.Distinct(Table.SelectColumns(#"Orders Stage", {"Region"})),
+				    Join = Table.NestedJoin(Regions, {"Region"}, #"People Stage", {"Region"}, "Managers", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Join, "Managers", {"Regional Manager"}, {"Regional Manager"}),
+				    Managers = Table.ReplaceValue(Expanded, null, "Unassigned", Replacer.ReplaceValue, {"Regional Manager"})
+				in
+				    Managers
+
+	annotation PBI_ResultType = Table
